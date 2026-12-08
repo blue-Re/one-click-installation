@@ -5,6 +5,7 @@
 # 从当前机器导出已装清单：winget export -o packages.json
 # 注意：数据库（MySQL / PostgreSQL / MongoDB）不在此清单里，
 #       它们需要设密码等特殊处理，统一放在 scripts/70-databases.ps1。
+#       Java / Python 由 scripts/45-java.ps1、46-python.ps1 安装和配置。
 # =====================================================================
 
 Git.Git                       # git
@@ -12,7 +13,6 @@ Microsoft.PowerShell          # PowerShell 7（比自带 5.1 体验好）
 Microsoft.WindowsTerminal     # Windows Terminal 终端
 JanDeDobbeleer.OhMyPosh       # Oh My Posh 提示符主题引擎（对应 oh-my-zsh）
 CoreyButler.NVMforWindows     # nvm-windows（Node 版本管理）
-Python.Python.3.12            # Python 3
 Microsoft.VisualStudioCode    # VS Code
 Google.Chrome                 # Chrome 浏览器
 Docker.DockerDesktop          # Docker Desktop

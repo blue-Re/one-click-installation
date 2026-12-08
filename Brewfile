@@ -12,7 +12,9 @@ brew "git"
 brew "wget"
 brew "jq"
 brew "mas"          # Mac App Store 命令行（装 Xcode 用）
-brew "python"       # Python 3（含 pip）
+
+# Java / Python 由 scripts/45-java.sh、46-python.sh 安装并配置环境变量。
+# 与 Windows 统一为 JDK 21 / Python 3.12，可单独运行或跳过对应步骤。
 
 # ---- 数据库 ----
 brew "mysql"

@@ -14,6 +14,39 @@ function Test-Cmd($name) {
   return [bool](Get-Command $name -ErrorAction SilentlyContinue)
 }
 
+# 原生程序失败不会自动触发 catch，必须检查 winget 退出码。
+function Install-WingetPackage {
+  param([string]$Id, [string]$Scope)
+  if (-not (Test-Cmd winget)) { throw '未找到 winget，请先完成第 10 步。' }
+  $arguments = @(
+    'install', '--exact', '--id', $Id, '--source', 'winget',
+    '--silent', '--accept-package-agreements', '--accept-source-agreements',
+    '--disable-interactivity'
+  )
+  if ($Scope) { $arguments += @('--scope', $Scope) }
+  & winget @arguments | Out-Host
+  # 0x8A15002B：没有可用更新；0x8A150061：已经安装。
+  if ($LASTEXITCODE -notin @(0, -1978335189, -1978335135)) {
+    throw "安装 $Id 失败（winget 退出码 $LASTEXITCODE）。"
+  }
+}
+
+# 写入当前用户 PATH，并让新命令在本次安装会话内立即可用。
+function Add-UserPath {
+  param([string[]]$Directories)
+  $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+  $entries = @()
+  foreach ($entry in (@($Directories) + @($userPath -split ';'))) {
+    if ($entry -and $entries -notcontains $entry) { $entries += $entry }
+  }
+  [Environment]::SetEnvironmentVariable('Path', ($entries -join ';'), 'User')
+  $sessionEntries = @()
+  foreach ($entry in (@($Directories) + @($env:Path -split ';'))) {
+    if ($entry -and $sessionEntries -notcontains $entry) { $sessionEntries += $entry }
+  }
+  $env:Path = $sessionEntries -join ';'
+}
+
 # 幂等地向文件追加一段带标记的内容。已存在标记则跳过。
 function Add-Block {
   param(

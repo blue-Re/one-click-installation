@@ -20,6 +20,8 @@ ALL_STEPS=(
   "20-brew-bundle"
   "30-oh-my-zsh"
   "40-nvm-node"
+  "45-java"
+  "46-python"
   "50-node-packages"
   "60-vscode-extensions"
   "70-databases"

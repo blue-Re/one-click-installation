@@ -4,12 +4,16 @@
 #    powershell -ExecutionPolicy Bypass -File .\install.ps1
 #    .\install.ps1 40 50          # 只跑指定步骤（按前缀数字）
 #    .\install.ps1 -Skip 70       # 跳过某些步骤
+#    .\install.ps1 -Select 35     # 可选：WSL Ubuntu + Oh My Zsh
+#    .\install.ps1 -WithWslZsh    # 全部步骤，包含 WSL Oh My Zsh
 #  建议以【管理员】身份运行终端。各步骤脚本在 scripts\ 下，可单独运行。
 # =====================================================================
 [CmdletBinding()]
 param(
+  [Parameter(Position = 0, ValueFromRemainingArguments = $true)]
   [string[]]$Select,       # 位置参数：要执行的步骤前缀，如 40 50
-  [string[]]$Skip = @()    # 要跳过的步骤前缀
+  [string[]]$Skip = @(),   # 要跳过的步骤前缀
+  [switch]$WithWslZsh     # 可选安装 WSL Ubuntu + Zsh + Oh My Zsh
 )
 
 $ErrorActionPreference = 'Continue'
@@ -23,7 +27,10 @@ $steps = @(
   '10-winget',
   '20-packages',
   '30-powershell',
+  '35-wsl-zsh',
   '40-node',
+  '45-java',
+  '46-python',
   '50-node-packages',
   '60-vscode-extensions',
   '70-databases',
@@ -32,7 +39,9 @@ $steps = @(
 
 function Should-Run($id) {
   foreach ($s in $Skip)   { if ($id.StartsWith($s)) { return $false } }
-  if (-not $Select -or $Select.Count -eq 0) { return $true }
+  if (-not $Select -or $Select.Count -eq 0) {
+    return ($id -ne '35' -or $WithWslZsh)
+  }
   foreach ($s in $Select) { if ($id.StartsWith($s)) { return $true } }
   return $false
 }
